@@ -1,7 +1,8 @@
 package com.duoc.notariax.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,148 +15,244 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.duoc.notariax.model.EstadoTramitesUsuarios
-import com.duoc.notariax.ui.theme.cafeOscuro
-import com.duoc.notariax.ui.theme.cafeOscuroClaro
 import com.duoc.notariax.ui.theme.mostaza
 import com.duoc.notariax.viewmodel.TramitesViewModel
+
+// Paleta de tonalidades negro y plomo consistente con todas las vistas
+private val NegroFondo = Color(0xFF121110)
+private val PlomoTarjeta = Color(0xFF1D1B19)
+private val PlomoInput = Color(0xFF272522)
+private val PlomoBorde = Color(0xFF3E3A35)
+private val GrisTextoSecundario = Color(0xFFA8A29E)
 
 @Composable
 fun Tramites(
     nagevacion: NavController,
     onRegresar: () -> Unit,
     viewmodel: TramitesViewModel
-){
-
+) {
     val listaTramites by viewmodel.listaTramites.collectAsState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(cafeOscuro)
-            .padding(horizontal = 25.dp, vertical = 70.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .clickable { onRegresar() }
-        ) {
-            Icon(
-                imageVector = Icons.Default.ArrowBack,
-                contentDescription = "Retroceder",
-                modifier = Modifier.size(35.dp),
-                tint = mostaza,
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(NegroFondo, Color(0xFF181614))
+                )
             )
+            .padding(horizontal = 24.dp, vertical = 36.dp)
+    ) {
+        // Botón de retroceso en contenedor plomo con borde
+        Surface(
+            shape = CircleShape,
+            color = PlomoTarjeta,
+            border = BorderStroke(1.dp, PlomoBorde),
+            modifier = Modifier.size(44.dp)
+        ) {
+            IconButton(onClick = { onRegresar() }) {
+                Icon(
+                    imageVector = Icons.Default.ArrowBack,
+                    contentDescription = "Retroceder",
+                    modifier = Modifier.size(22.dp),
+                    tint = mostaza
+                )
+            }
         }
 
-        Spacer(Modifier.height(50.dp))
+        Spacer(Modifier.height(28.dp))
 
-        Text(
-            text = "Tramites",
-            color = mostaza,
-            fontSize = 25.sp,
-            fontWeight = FontWeight.Bold
-        )
+        // Encabezado con contador
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Column {
+                Text(
+                    text = "Historial",
+                    color = GrisTextoSecundario,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = "Mis trámites",
+                    color = Color.White,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
 
-        Spacer(modifier = Modifier.height(40.dp))
+            Surface(
+                color = PlomoTarjeta,
+                shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(1.dp, PlomoBorde)
+            ) {
+                Text(
+                    text = "${listaTramites.size} total",
+                    color = mostaza,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
+        }
 
-        LazyColumn(){
-            items(listaTramites){ tramite ->
+        Spacer(modifier = Modifier.height(22.dp))
 
-                val estado = when(tramite.estado){
-                    EstadoTramitesUsuarios.abierto -> "Abierto"
-                    EstadoTramitesUsuarios.finalizado -> "Finalizado"
-                }
-
-                Card(
+        if (listaTramites.isEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = PlomoTarjeta),
+                border = BorderStroke(1.dp, PlomoBorde)
+            ) {
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(200.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = cafeOscuroClaro)
+                        .padding(vertical = 36.dp, horizontal = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize()
-                            .padding(horizontal = 25.dp, vertical = 25.dp),
+                    Icon(
+                        imageVector = Icons.Default.Folder,
+                        contentDescription = null,
+                        tint = GrisTextoSecundario,
+                        modifier = Modifier.size(34.dp)
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Aún no tienes trámites",
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "Cuando inicies un trámite notarial aparecerá en este listado.",
+                        color = GrisTextoSecundario,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                items(listaTramites) { tramite ->
+                    val esAbierto = tramite.estado == EstadoTramitesUsuarios.abierto
+                    val estadoTexto = if (esAbierto) "Abierto" else "Finalizado"
+                    val colorEstado = if (esAbierto) mostaza else Color(0xFF4ADE80)
+
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = PlomoTarjeta),
+                        border = BorderStroke(1.dp, PlomoBorde),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .weight(0.7f)
+                                .padding(18.dp)
                         ) {
-                            Column() {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Text(
-                                    text = tramite._tramite!!.nombre,
-                                    fontSize = 15.sp,
+                                    text = tramite._tramite?.nombre ?: "Trámite notarial",
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = mostaza
+                                    color = Color.White,
+                                    modifier = Modifier.weight(1f)
                                 )
-                                Spacer(modifier = Modifier.width(10.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = tramite.obtenerFechaFormateada(),
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Thin,
-                                    color = mostaza
+                                    fontSize = 12.sp,
+                                    color = GrisTextoSecundario
                                 )
                             }
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Text(
-                                text = estado,
-                                color = Color.White,
-                                modifier = Modifier
-                                    .background(
-                                        color = cafeOscuro,
-                                        shape = RoundedCornerShape(8.dp)
-                                    )
-                                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                            )
-                        }
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(0.3f)
-                        ) {
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            // Insignia de estado con fondo plomo medio y borde acorde al estado
+                            Surface(
+                                color = PlomoInput,
+                                shape = RoundedCornerShape(8.dp),
+                                border = BorderStroke(1.dp, colorEstado.copy(alpha = 0.45f))
+                            ) {
+                                Text(
+                                    text = estadoTexto,
+                                    color = colorEstado,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
                             Button(
-                                onClick = {nagevacion.navigate("progreso_tramite/${tramite.id}")},
+                                onClick = {
+                                    nagevacion.navigate("progreso_tramite/${tramite.id}")
+                                },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = mostaza,
-                                    contentColor = Color.White
+                                    contentColor = NegroFondo
                                 ),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .height(44.dp)
                             ) {
-                                Text(text = "Ver detalles")
+                                Text(
+                                    text = "Ver detalles",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Icon(
+                                    imageVector = Icons.Default.ArrowForward,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
                             }
                         }
-
                     }
                 }
-                Spacer(modifier = Modifier.height(20.dp))
             }
         }
-
     }
-
 }
